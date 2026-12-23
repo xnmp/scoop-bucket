@@ -11,6 +11,12 @@
         }
     },
     "post_install": "Remove-Item \"$dir\\`$*\", \"$dir\\uninstall*\" -Force -Recurse -ErrorAction Ignore",
+    "pre_uninstall": [
+        "# The app can be the user's Open dialog. Left registered, it could cost other programs theirs.",
+        "$class = 'HKCU:\\Software\\Classes\\CLSID\\{DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7}'",
+        "$dll = (Get-ItemProperty \"$class\\InprocServer32\" -ErrorAction Ignore).'(default)'",
+        "if ($cmd -eq 'uninstall' -and $dll -like \"$env:LOCALAPPDATA\\tauri-explorer-file-dialog\\*\") { Remove-Item $class -Recurse -Force }"
+    ],
     "bin": "tauri-explorer.exe",
     "shortcuts": [
         [
